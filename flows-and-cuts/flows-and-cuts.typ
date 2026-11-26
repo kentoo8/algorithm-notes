@@ -65,7 +65,7 @@
   proof-env(body)
 }
 
-#import "diagrams.typ": network, boundary, conservation, change-cell, adjustment-arrow, mixed-adjustment, gauge-movement, residual, residual-overview, reachable, augmenting-path, updated-residual, second-augmenting-path, twice-updated-residual, values, roadmap
+#import "diagrams.typ": network, boundary, cut-definition-example, conservation, change-cell, adjustment-arrow, mixed-adjustment, gauge-movement, residual-capacity-gauge, residual, residual-overview, reachable, augmenting-path, updated-residual, second-augmenting-path, twice-updated-residual, values, roadmap
 #let proposition = framed.with(supplement: "命題", counter: "proposition")
 #let corollary = framed.with(supplement: "系", counter: "corollary")
 
@@ -79,9 +79,9 @@
 
 #definition[
 有限有向グラフ $G=(V,E)$、異なる2頂点 $s,t in V$、関数 #box[$c:E arrow bb(R)_(>=0)$] の組 $(G,s,t,c)$ を*フローネットワーク*（flow network）と呼びます。$s$ を*始点*（source）、$t$ を*終点*（sink）と呼びます。各辺 $e in E$ に対し、$c(e)$ を辺 $e$ の*容量*（capacity）と呼びます。
+]
 
 #intuition[容量 $c(e)$ はパイプの太さに当たります。太いほど多く流せます。]
-]
 
 以下では、次の4頂点の例を使って、どの辺にどれだけ流せるかを考えます。
 
@@ -121,7 +121,9 @@ $ delta^-(S) = lr(size: #125%, {(u,v) in E #h(0.42em) mid(|) #h(0.42em) u in.not
   $ sum_(e in delta^-(v)) f(e) = sum_(e in delta^+(v)) f(e) quad (v in V backslash {s,t}) $
 
 各辺 $e$ に対して、$f(e)$ を辺 $e$ の*流量*（flow on an edge）と呼びます。
+]
 
+#block(breakable: false)[
 #intuition[パイプには、その太さで決まる量まで流せます。
 
 途中の頂点では、入る流量の合計と出る流量の合計が釣り合います。]
@@ -153,9 +155,9 @@ $ delta^-(S) = lr(size: #125%, {(u,v) in E #h(0.42em) mid(|) #h(0.42em) u in.not
 フロー $f$ に対し、
 $ abs(f) = sum_(e in delta^+(s)) f(e) - sum_(e in delta^-(s)) f(e) $
 を*フローの値*（value of a flow）と呼びます。
+]
 
 #intuition[この差は、始点 $s$ から出ていく量から、始点に入ってくる量を引いたものです。]
-]
 
 #block(breakable: false)[
 @fig-flows の2例では、始点に入る辺がありません。下の図で太線にした、始点から出る辺の流量を足します。
@@ -171,9 +173,9 @@ $ abs(f) = sum_(e in delta^+(s)) f(e) - sum_(e in delta^-(s)) f(e) $
 #proposition(name: [終点の流量による表示])[
 始点で定めたフローの値は、終点に接する辺の流量からも求められます。
 $ abs(f) = sum_(e in delta^-(t)) f(e) - sum_(e in delta^+(t)) f(e). $
+]
 
 後で示す @prop-crossing に $S=V backslash {t}$ を代入すると、この式が得られます。
-]
 
 #definition[
 フロー全体の集合を $cal(F)$ とします。$f^ast in cal(F)$ が
@@ -183,7 +185,11 @@ $ abs(f^ast)=max lr(size: #125%, {abs(f) #h(0.42em) mid(|) #h(0.42em) f in cal(F
 
 最大フローは一般に複数あり得ます。その値はどの最大フローでも共通です。
 
-*最大フローの存在*　$cal(F)$ は有限次元空間 $bb(R)^E$ の部分集合です。すべての辺の流量が $0$ のフローを含み、容量制約により有界です。容量制約と流量保存則は閉条件なので、$cal(F)$ は空でないコンパクト集合です。フローの値は辺の流量の線形結合であり連続なので、最大値を取ります。
+*最大フローの存在*　辺の流量を座標とする有限次元空間 $bb(R)^E$ に、通常の#box[ユークリッド位相]を入れます。
+
+$cal(F)$ はすべての辺の流量が $0$ のフローを含みます。各座標は $0 <= f(e) <= c(e)$ を満たすので、$cal(F)$ は有界です。容量制約では各座標が閉区間に属し、流量保存則では流入と流出の差が $0$ です。これらの条件は連続関数による閉集合の逆像で表せるので、$cal(F)$ は閉です。
+
+有限次元のユークリッド空間では、閉かつ有界な集合はコンパクトです。また、空でないコンパクト集合上の実数値連続関数は最大値を取ります。関数 $f mapsto abs(f)$ は辺の流量の線形結合なので連続です。したがって、この関数は $cal(F)$ 上で最大値を取ります。
 
 #block(sticky: true)[
 == カットとその容量
@@ -191,14 +197,19 @@ $ abs(f^ast)=max lr(size: #125%, {abs(f) #h(0.42em) mid(|) #h(0.42em) f in cal(F
 始点と終点を別々の側に分けると、送れる量は始点側から出る辺の容量で制限されます。この分け方をカットとして定めます。
 ]
 
+#block(breakable: false)[
 #definition[
-$s in S$ かつ $t in.not S$ を満たす頂点集合 $S subset.eq V$ を*カット*（cut）と呼びます。カット $S$ が定める分割は $(S,V backslash S)$ です。$delta^+(S)$ を $S$ の*カットセット*（cutset）と定めます。
+始点 $s$ を含み、終点 $t$ を含まない頂点集合 $S subset.eq V$ を*カット*（cut）と呼びます。#linebreak()
+残りの頂点は $V backslash S$ に入ります。
 
-出辺境界にある辺の容量の総和を、*カットの容量*（cut capacity）$C(S)$ と定めます。
+$S$ から外へ出る辺の集合 $delta^+(S) subset.eq E$ を、$S$ の*カットセット*（cutset）と呼びます。
+
+カットセットの辺の容量の和を、*カットの容量*（cut capacity）$C(S)$ とします。
 $ C(S) = sum_(e in delta^+(S)) c(e). $
 ]
 
-#intuition[容量に数えるのは $s$ 側から $t$ 側に渡る辺です。入辺境界の辺は逆向きです。]
+#cut-definition-example
+]
 
 #block(sticky: true)[
 @fig-capacities のグラフで、$a$ と $b$ をどちら側に置くかによってカット容量が変わります。4通りの分け方を比べます。破線の円は $S$ の外の頂点、太線は容量に数える辺です。
@@ -309,7 +320,7 @@ $ C(S)-abs(f)=sum_(e in delta^+(S))(c(e)-f(e))+sum_(e in delta^-(S))f(e). $
 #figure(boundary(amounts: ([$f(e)=c(e)$], [$f(e)=0$]), result: [$abs(f)=C(S)$]),
   caption: [等号成立時の境界])
 
-#intuition[この条件を満たす組が見つかれば、弱双対性により、どのフローの値もこのカットの容量以下で、どのカットの容量もこのフローの値以上です。双方の最適性が分かります。]
+この条件を満たす $f,S$ では $abs(f)=C(S)$ です。弱双対性から、どのフローの値も $C(S)$ 以下で、どのカットの容量も $abs(f)$ 以上です。よって $f$ は最大フロー、$S$ は最小カットです。
 
 #let adjustment(after, caption) = figure(grid(
   columns: (194pt, 1fr, 194pt),
@@ -391,12 +402,18 @@ $b$ では $s$ からの流入が1増え、$a$ からの流入が1減ります�
 
 すべての残余辺を集めた集合を $E_f$ とし、$G_f=(V,E_f)$ を*残余グラフ*#box[（residual graph）]と呼びます。残余容量が $0$ の辺も $E_f$ に含めます。残余辺は、元の辺と順・逆の別で識別します。
 
+#residual-capacity-gauge
+]
+]
+
+#block(breakable: false)[
+流量が $3$、空き容量が $2$ の辺を例に、ゲージと残余辺の対応を確かめます。
+
 #figure(residual, caption: [順方向と逆方向の残余辺])
 
 #intuition[
 仕切りを右へ動かせる2マスが、順方向の残余容量2に対応します。#linebreak()
 仕切りを左へ動かせる3マスが、逆方向の残余容量3に対応します。
-]
 ]
 ]
 

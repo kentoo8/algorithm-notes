@@ -199,6 +199,23 @@
 }
 #let reachable = boundary(reverse: true)
 
+#let cut-definition-example = drawing(370, 157,
+  region(6, 3, 160, 126, left-fill) + region(204, 3, 160, 126, right-fill)
+    + edge-arrow(95, 49, 275, 49, color: blue)
+    + edge-arrow(95, 109, 275, 109, color: blue)
+    + edge-arrow(275.4, 51.6, 94.6, 106.4, color: muted-edge, dashed: true)
+    + edge-arrow(86, 58, 86, 100, color: muted-edge)
+    + edge-arrow(284, 58, 284, 100, color: muted-edge)
+    + dot(86, 49) + dot(86, 109) + dot(284, 49) + dot(284, 109)
+    + edge-arrow(64, 146, 90, 146, color: blue),
+  label(86, 19, $S = {s,b}$) + label(284, 19, $V backslash S = {a,t}$)
+    + label(86, 49, terminal-name($s$)) + label(86, 109, $b$)
+    + label(284, 49, $a$) + label(284, 109, terminal-name($t$))
+    + label(185, 38, $5$) + label(185, 98, $4$)
+    + label(97, 146, [カットセット $delta^+(S)$], anchor: left)
+    + label(253, 146, $C(S) = 5 + 4 = 9$),
+  alt: "左のカット S には s と b、右の補集合には a と t が入ります。左から右へ出る s から a（容量5）と b から t（容量4）の辺がカットセットで、カット容量は9です。")
+
 #let conservation = {
   let outgoing-label-x = 257
   drawing(300, 115,
@@ -211,6 +228,16 @@
       + label(150,102,$4+5=1+2+6$),
     alt: "頂点 v に 2 本の辺から 4 と 5 が入り、3 本の辺に 1、2、6 が出ます。流入も流出も合計は 9 です。")
 }
+
+#let residual-capacity-gauge = drawing(285, 47,
+  "<rect x='90' y='6' width='56' height='11' fill='" + left-fill + "' stroke='" + ink + "'/>"
+    + "<rect x='146' y='6' width='49' height='11' fill='white' stroke='" + ink + "'/>"
+    + "<path d='M146,4 V27' fill='none' stroke='" + ink + "' stroke-width='1.4'/>"
+    + edge-arrow(141,27,95,27,at-end: true,dashed: true)
+    + edge-arrow(151,27,190,27,at-end: true,color: blue),
+  label(91,40,[左への余裕 $f(e)$], size: 9pt)
+    + label(201,40,[右への余裕 $c(e)-f(e)$], size: 9pt),
+  alt: "水量ゲージの仕切りを左へ動かせる余裕は流量 f(e)、右へ動かせる余裕は空き容量 c(e)−f(e) です。")
 
 #let residual = {
   let capacity = 5
